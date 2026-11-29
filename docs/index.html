@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="基于公开实测反射光谱的苹果果皮褐变检出实验。">
+  <title>苹果果皮光谱实验室</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="data.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="topline shell">
+    <a class="brand" href="./" aria-label="苹果果皮光谱实验室首页"><i aria-hidden="true"></i>果皮光谱实验室</a>
+    <nav aria-label="页面目录"><a href="#results">模型对照</a><a href="#records">样本记录</a><a href="#method">方法与来源</a></nav>
+  </header>
+  <main class="shell">
+    <section class="intro" aria-labelledby="title">
+      <div>
+        <p class="kicker">果品无损检测 <span></span> 实测光谱再分析</p>
+        <h1 id="title">近红外能少漏掉<br>几处苹果褐变？</h1>
+        <p class="intro-copy">用同一批实测果皮区域对照三套波段方案，追踪日灼、黑星病褐变区域的漏检和健康果皮的误判。</p>
+        <a class="text-link" href="#results">查看留出评估 <span aria-hidden="true">↓</span></a>
+      </div>
+      <figure class="hero-chart" aria-labelledby="spectrum-title">
+        <figcaption>
+          <div><p class="overline">440–780 nm</p><h2 id="spectrum-title">留出区域的反射光谱</h2></div>
+          <label for="sample">查看类别<select id="sample">
+            <option value="all">全部类别</option><option value="sunscald">日灼</option><option value="scab">黑星病褐变</option>
+            <option value="green">健康绿皮</option><option value="red">健康红皮</option>
+          </select></label>
+        </figcaption>
+        <canvas id="spectra" width="760" height="410" role="img" aria-label="四类苹果果皮的实测反射光谱"></canvas>
+        <div class="legend" id="legend" aria-label="曲线图例">
+          <span data-category="green"><i></i>健康绿皮</span><span data-category="red"><i></i>健康红皮</span>
+          <span data-category="sunscald"><i></i>日灼</span><span data-category="scab"><i></i>黑星病褐变</span>
+        </div>
+        <p id="chart-note" class="plot-note">粗线显示各类别逐波长中位数，细线显示单条实测曲线。</p>
+      </figure>
+    </section>
+    <noscript><p class="notice">此面板通过 JavaScript 绘制。可下载 <a href="audit.json">评估记录</a> 查看数据。</p></noscript>
+    <p class="notice" id="load-error" hidden>数据脚本缺失。请保留此网页目录里的 data.js 文件，或从仓库重新下载完整网页目录。</p>
+    <section class="results section" id="results" aria-labelledby="results-title">
+      <header class="section-header">
+        <div><p class="kicker">同样本留出对照</p><h2 id="results-title">少漏检了多少，误判又增加了多少</h2></div>
+        <div class="source-count" id="sample-count" aria-live="polite"></div>
+      </header>
+      <div class="controls">
+        <fieldset><legend>测量仪器</legend>
+          <label><input type="radio" name="device" value="hyper" checked>便携高光谱</label>
+          <label><input type="radio" name="device" value="point">点式分光</label>
+        </fieldset>
+        <label for="cap" class="cap">校准集健康误判上限<select id="cap"></select></label>
+      </div>
+      <p class="hint">阈值由每轮校准集的健康区域设定。下表展示独立留出折实际发生的错误。</p>
+      <div id="model-cards" class="model-cards" aria-live="polite"></div>
+      <div class="pair-grid">
+        <div class="pair-card">
+          <label for="reference">参照方案<select id="reference"><option value="vis6">6 个可见光窗口</option><option value="vis4">4 个可见光窗口</option></select></label>
+          <h3 id="pair-title">加近红外后的漏检率变化</h3>
+          <div class="pair-number" id="delta"></div>
+          <p id="interval"></p>
+        </div>
+        <div class="pair-card errors">
+          <h3>同一区域的判定变化</h3>
+          <dl><div><dt>原先漏检，加入近红外后检出</dt><dd id="rescued"></dd></div>
+          <div><dt>原先检出，加入近红外后漏检</dt><dd id="harmed"></dd></div>
+          <div><dt>健康区域误判数变化</dt><dd id="extra-fp"></dd></div></dl>
+        </div>
+      </div>
+    </section>
+    <section class="section" id="records" aria-labelledby="record-title">
+      <header class="section-header">
+        <div><p class="kicker">样本级核查</p><h2 id="record-title">追到每一条实测曲线</h2></div>
+        <a class="text-link" href="audit.json" download>下载评估记录 JSON <span aria-hidden="true">↓</span></a>
+      </header>
+      <div class="record-grid">
+        <article class="record-panel">
+          <h3>分类别错误</h3>
+          <p class="hint">健康区域统计误判，受损区域统计漏检。</p>
+          <div class="table-wrap" tabindex="0" aria-label="分类别错误表">
+            <table><thead><tr><th scope="col">类别</th><th scope="col">可见光 4</th><th scope="col">可见光 6</th><th scope="col">可见光 + 近红外</th></tr></thead><tbody id="category-table"></tbody></table>
+          </div>
+        </article>
+        <article class="record-panel">
+          <div class="record-tools"><h3>留出样本</h3>
+            <label for="filter">筛选<select id="filter">
+              <option value="all">全部区域</option><option value="changed">预测发生变化</option>
+              <option value="missed">加入近红外后仍漏检</option><option value="false">加入近红外后误判健康</option>
+            </select></label>
+          </div>
+          <p class="hint" id="table-count" aria-live="polite">样本编号可定位上方光谱。</p>
+          <div class="table-wrap record-scroll" tabindex="0" aria-label="留出样本表">
+            <table><thead><tr><th scope="col">编号</th><th scope="col">类别</th><th scope="col">折</th><th scope="col">参照</th><th scope="col">加近红外</th></tr></thead><tbody id="sample-table"></tbody></table>
+          </div>
+        </article>
+      </div>
+    </section>
+    <section class="section method" id="method" aria-labelledby="method-title">
+      <header class="section-header"><div><p class="kicker">复现指南</p><h2 id="method-title">数据、流程与适用范围</h2></div>
+      <a class="text-link" href="https://github.com/wenjialei15/apple-spectral-audit">查看源码与命令 <span aria-hidden="true">↗</span></a></header>
+      <div class="method-grid">
+        <article><h3>公开实测数据</h3><p>来源为 Solovchenko 等人的论文附件。三张便携高光谱工作表共 143 条，三张点式分光工作表共 133 条。使用 440–780 nm 的共同观测范围，避免补齐点式数据的边缘缺测。</p><a href="https://doi.org/10.3390/plants10020310">Plants 2021 · DOI 10.3390/plants10020310 ↗</a></article>
+        <article><h3>分组后轮换评估</h3><p>按同表相邻编号和近重复曲线组块，折间不拆组。同一仪器内用三折训练、另一折校准，最后一折独立计分。三套方案共享分组、标准化流程和模型配置。</p></article>
+        <article><h3>区域级证据</h3><p>工作表没有逐条果实标识，编号组块只能降低泄漏风险。两种仪器可能测量过相同果实。结果适用于选定的果皮区域，整果筛选、病原鉴别和分拣线性能需要另行验证。</p></article>
+      </div>
+    </section>
+  </main>
+  <footer class="shell"><span>果皮光谱实验室</span><span>农业工程与信息技术 · 可复现软件实验</span></footer>
+</body>
+</html>
